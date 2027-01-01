@@ -3,21 +3,25 @@ layout: note
 title: 공학 노트
 ---
 
+<nav id="period" aria-label="개발 및 공부 시기" style="margin-top:24px;display:flex;flex-wrap:wrap;gap:5px"><button data-era="all">전체</button><button data-era="past">2026년까지</button><button data-era="current">2027년부터</button></nav>
 <nav><input type="search" id="q" aria-label="검색" placeholder="제목, 본문, 태그 검색"></nav><div id="archive" hidden><select id="month" aria-label="월별 기록"><option value="">모든 날짜</option>{% for p in site.posts %}{% assign m = p.date | date: "%Y-%m" %}{% if m != prev %}<option>{{ m }}</option>{% assign prev = m %}{% endif %}{% endfor %}</select></div>
 <nav hidden id="topics">{% assign topics = "전체,임베디드,OS/Linux,로보틱스,제어공학,전자회로,프로젝트" | split: "," %}{% for t in topics %}<button>{{ t }}</button>{% endfor %}</nav>
-<div hidden id="tags">{% for tag in site.tags %}<button>#{{ tag[0] | escape }}</button>{% endfor %}</div><h1 id="heading">최근 글</h1><p id="count" aria-live="polite"></p>
-{% for p in site.posts %}<div class="entry" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-body="{{ p.content | strip_html | escape }}"><time>{{ p.date | date: "%Y.%m.%d" }}</time><small>{{ p.topic | escape }}</small><h2><a href="{{ p.url }}">{{ p.title | escape }}</a></h2><p>{{ p.excerpt | strip_html | truncate: 140 | escape }}</p>{% for tag in p.tags %}<button>#{{ tag | escape }}</button> {% endfor %}</div>{% endfor %}
+<div hidden id="tags">{% for tag in site.tags %}<button>#{{ tag[0] | escape }}</button>{% endfor %}</div><h1 id="heading">개발 및 공부 기록</h1><p id="count" aria-live="polite"></p>
+{% for p in site.posts %}{% assign year = p.date | date: "%Y" %}{% if p.study_year %}{% assign year = p.study_year %}{% endif %}<div class="entry" data-year="{{ year | escape }}" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-body="{{ p.content | strip_html | escape }}"><time>{{ p.date | date: "%Y.%m.%d" }}</time><small>{% if p.study_year %}{{ p.study_year }}년 기록 · {% endif %}{{ p.topic | escape }}</small><h2><a href="{{ p.url }}">{{ p.title | escape }}</a></h2><p>{{ p.excerpt | strip_html | truncate: 140 | escape }}</p>{% for tag in p.tags %}<button>#{{ tag | escape }}</button> {% endfor %}</div>{% endfor %}
 <script>
 const q=document.querySelector('#q'),month=document.querySelector('#month'),tabs=document.querySelectorAll('#topics button');
-let active=tabs[0];
+let active=tabs[0],era='all';
+const periods=document.querySelectorAll('#period button');
+periods.forEach(b=>b.onclick=()=>{era=b.dataset.era;filter()});
 function filter(){
 let n=0;
+periods.forEach(b=>b.setAttribute('aria-pressed',b.dataset.era===era));
 tabs.forEach(b=>b.setAttribute('aria-pressed',b===active));
 for(const e of document.querySelectorAll('.entry')){
-e.hidden=!!((active!==tabs[0]&&active.textContent!==e.dataset.topic)||(month.value&&month.value!==e.dataset.month)||!(e.textContent+' '+e.dataset.body).toLowerCase().includes(q.value.trim().toLowerCase()));
+e.hidden=!!((era==="past"&&+e.dataset.year>2026)||(era==="current"&&+e.dataset.year<2027)||(active!==tabs[0]&&active.textContent!==e.dataset.topic)||(month.value&&month.value!==e.dataset.month)||!(e.textContent+' '+e.dataset.body).toLowerCase().includes(q.value.trim().toLowerCase()));
 if(!e.hidden)n++;
 }
-document.querySelector('#count').textContent=n?'기록 '+n+'편':'조건에 맞는 기록이 없습니다.';
+document.querySelector('#count').textContent=n?'기록 '+n+'편':(era==='past'&&!document.querySelector('.entry[data-year]')?'아직 글이 없습니다.':'조건에 맞는 기록이 없습니다.');
 }
 tabs.forEach(b=>b.onclick=()=>{active=b;filter()});
 document.querySelectorAll('.entry button,#tags button').forEach(b=>b.onclick=()=>{q.value=b.textContent;filter()});
@@ -26,9 +30,9 @@ function route(){
 let [id,term]=location.hash.slice(1).split('/');
 let names={topics:'카테고리',tags:'태그',archive:'아카이브'};
 for(let k of Object.keys(names))document.getElementById(k).hidden=k!==id;
-document.querySelector('#heading').textContent=names[id]||'최근 글';
+document.querySelector('#heading').textContent=names[id]||'개발 및 공부 기록';
 document.querySelectorAll('aside nav a').forEach(a=>a.classList.toggle('on',a.hash===location.hash||(!names[id]&&!a.hash)));
-q.value=term?'#'+decodeURIComponent(term):'';month.value='';active=tabs[0];filter()
+if(!id)era='all';q.value=term?'#'+decodeURIComponent(term):'';month.value='';active=tabs[0];filter()
 }
 window.addEventListener('hashchange',route);route()
 </script>
