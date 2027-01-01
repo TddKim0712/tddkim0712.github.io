@@ -2,11 +2,10 @@
 layout: note
 title: 공학 노트
 ---
-<section><small>ENGINEERING JOURNAL</small><h1>공학 노트<span style="color:var(--a)">.</span></h1><p>회로부터 커널까지, 공부하며 풀어 본 질문들.</p>
-<svg viewBox="0 0 300 140" aria-hidden="true"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#374449"/></pattern></defs><rect width="300" height="140" fill="url(#grid)"/><path fill="none" stroke="#83e8be" stroke-width="2" d="M0 115H25 Q40 -45 77 49 T140 61 T200 59 T260 60 L300 60"/><path stroke="#859499" stroke-dasharray="4 5" d="M0 60H300"/></svg></section>
-<nav><input type="search" id="q" aria-label="검색" placeholder="제목, 본문, 태그 검색"><select id="month" aria-label="월별 기록"><option value="">모든 날짜</option>{% for p in site.posts %}{% assign m = p.date | date: "%Y-%m" %}{% if m != prev %}<option>{{ m }}</option>{% assign prev = m %}{% endif %}{% endfor %}</select></nav>
-<nav id="topics">{% assign topics = "전체,임베디드,OS/Linux,로보틱스,제어공학,전자회로,프로젝트" | split: "," %}{% for t in topics %}<button>{{ t }}</button>{% endfor %}</nav>
-<p id="count" aria-live="polite"></p>
+
+<nav><input type="search" id="q" aria-label="검색" placeholder="제목, 본문, 태그 검색"></nav><div id="archive" hidden><select id="month" aria-label="월별 기록"><option value="">모든 날짜</option>{% for p in site.posts %}{% assign m = p.date | date: "%Y-%m" %}{% if m != prev %}<option>{{ m }}</option>{% assign prev = m %}{% endif %}{% endfor %}</select></div>
+<nav hidden id="topics">{% assign topics = "전체,임베디드,OS/Linux,로보틱스,제어공학,전자회로,프로젝트" | split: "," %}{% for t in topics %}<button>{{ t }}</button>{% endfor %}</nav>
+<div hidden id="tags">{% for tag in site.tags %}<button>#{{ tag[0] | escape }}</button>{% endfor %}</div><h1 id="heading">최근 글</h1><p id="count" aria-live="polite"></p>
 {% for p in site.posts %}<div class="entry" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-body="{{ p.content | strip_html | escape }}"><time>{{ p.date | date: "%Y.%m.%d" }}</time><small>{{ p.topic | escape }}</small><h2><a href="{{ p.url }}">{{ p.title | escape }}</a></h2><p>{{ p.excerpt | strip_html | truncate: 140 | escape }}</p>{% for tag in p.tags %}<button>#{{ tag | escape }}</button> {% endfor %}</div>{% endfor %}
 <script>
 const q=document.querySelector('#q'),month=document.querySelector('#month'),tabs=document.querySelectorAll('#topics button');
@@ -21,6 +20,6 @@ if(!e.hidden)n++;
 document.querySelector('#count').textContent=n?'기록 '+n+'편':'조건에 맞는 기록이 없습니다.';
 }
 tabs.forEach(b=>b.onclick=()=>{active=b;filter()});
-document.querySelectorAll('.entry button').forEach(b=>b.onclick=()=>{q.value=b.textContent;filter()});
+document.querySelectorAll('.entry button,#tags button').forEach(b=>b.onclick=()=>{q.value=b.textContent;filter()});
 q.oninput=month.onchange=filter;filter()
 </script>
