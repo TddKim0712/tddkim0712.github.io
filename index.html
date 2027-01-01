@@ -22,4 +22,13 @@ document.querySelector('#count').textContent=n?'기록 '+n+'편':'조건에 맞�
 tabs.forEach(b=>b.onclick=()=>{active=b;filter()});
 document.querySelectorAll('.entry button,#tags button').forEach(b=>b.onclick=()=>{q.value=b.textContent;filter()});
 q.oninput=month.onchange=filter;filter()
+function route(){
+let [id,term]=location.hash.slice(1).split('/');
+let names={topics:'카테고리',tags:'태그',archive:'아카이브'};
+for(let k of Object.keys(names))document.getElementById(k).hidden=k!==id;
+document.querySelector('#heading').textContent=names[id]||'최근 글';
+document.querySelectorAll('aside nav a').forEach(a=>a.classList.toggle('on',a.hash===location.hash||(!names[id]&&!a.hash)));
+q.value=term?'#'+decodeURIComponent(term):'';month.value='';active=tabs[0];filter()
+}
+window.addEventListener('hashchange',route);route()
 </script>
