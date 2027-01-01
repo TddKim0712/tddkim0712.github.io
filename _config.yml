@@ -1,0 +1,12 @@
+title: 공학 노트
+timezone: Asia/Seoul
+future: true
+markdown: kramdown
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: note
+      topic: 프로젝트
+exclude: [README.md, WRITING.md]
